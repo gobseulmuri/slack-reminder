@@ -1,0 +1,25 @@
+name: 주간 과제 리마인더
+
+on:
+  schedule:
+    - cron: "0 10 * * 2"  # 매주 화요일 오후 7시 (KST = UTC+9)
+  workflow_dispatch:       # 수동 실행 버튼도 활성화
+
+jobs:
+  send-reminder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Python 설치
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: slack_sdk 설치
+        run: pip install slack_sdk
+
+      - name: 슬랙 메시지 전송
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+        run: python slack_reminder.py
